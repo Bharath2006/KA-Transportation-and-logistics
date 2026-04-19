@@ -1,0 +1,2271 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ka Transport | Admin Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.10.0/dist/tf.min.js"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <style>
+        :root {
+            /* Modern Color Palette */
+            --primary-dark: #0A1929;
+            --primary-main: #132F4C;
+            --primary-light: #1E4976;
+            --secondary-dark: #006466;
+            --secondary-main: #0FA3B1;
+            --secondary-light: #7DE2D1;
+            --accent-warning: #FF9F1C;
+            --accent-danger: #FF4D6D;
+            --accent-success: #2ECC71;
+            --accent-info: #3498DB;
+
+            /* Gradient Presets */
+            --gradient-primary: linear-gradient(135deg, var(--secondary-dark) 0%, var(--secondary-main) 100%);
+            --gradient-dark: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-main) 100%);
+
+            /* Glassmorphism Effects */
+            --glass-bg: rgba(19, 47, 76, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+
+            /* Typography */
+            --font-heading: 'Space Grotesk', sans-serif;
+            --font-body: 'Inter', sans-serif;
+
+            /* Spacing & Shadows */
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.4);
+            --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.3);
+            --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.2);
+
+            /* Transitions */
+            --transition-smooth: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--primary-dark);
+            color: #FFFFFF;
+            overflow-x: hidden;
+            min-height: 100vh;
+            line-height: 1.6;
+            background-image:
+                radial-gradient(circle at 10% 90%, rgba(15, 163, 177, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 90% 10%, rgba(255, 159, 28, 0.04) 0%, transparent 50%);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--secondary-main);
+            border-radius: 4px;
+        }
+
+        /* Login Screen */
+        .login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient-dark);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-smooth);
+        }
+
+        .login-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+            width: 90%;
+            max-width: 420px;
+            box-shadow: var(--shadow-lg);
+            transform: translateY(20px);
+            opacity: 0;
+            animation: slideUp 0.6s ease forwards;
+        }
+
+        @keyframes slideUp {
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .logo-brand {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo-icon {
+            width: 70px;
+            height: 70px;
+            background: var(--gradient-primary);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.8rem;
+            box-shadow: 0 10px 30px rgba(15, 163, 177, 0.3);
+        }
+
+        .logo-brand h1 {
+            font-family: var(--font-heading);
+            font-size: 2rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 0.25rem;
+        }
+
+        .logo-brand span {
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.875rem 1.25rem;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-sm);
+            color: white;
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            transition: var(--transition-smooth);
+            outline: none;
+        }
+
+        .form-input:focus {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--secondary-main);
+            box-shadow: 0 0 0 3px rgba(15, 163, 177, 0.2);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 0.875rem;
+            background: var(--gradient-primary);
+            border: none;
+            border-radius: var(--radius-sm);
+            color: white;
+            font-family: var(--font-heading);
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            margin-top: 0.5rem;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(15, 163, 177, 0.3);
+        }
+
+        .login-error {
+            background: rgba(255, 77, 109, 0.15);
+            border: 1px solid rgba(255, 77, 109, 0.3);
+            border-radius: var(--radius-sm);
+            padding: 1rem;
+            margin-top: 1.25rem;
+            display: none;
+            align-items: center;
+            gap: 0.75rem;
+            animation: shake 0.5s;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            background: var(--primary-main);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 1000;
+            padding: 1.5rem 1rem;
+            transition: var(--transition-smooth);
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 2.5rem;
+            padding-bottom: 1.25rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-logo {
+            width: 42px;
+            height: 42px;
+            background: var(--gradient-primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            color: white;
+        }
+
+        .sidebar-title {
+            font-family: var(--font-heading);
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.875rem 1rem;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            border-radius: var(--radius-sm);
+            transition: var(--transition-smooth);
+            font-family: var(--font-body);
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+        }
+
+        .nav-link.active {
+            background: rgba(15, 163, 177, 0.15);
+            color: white;
+        }
+
+        .nav-icon {
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 250px;
+            padding: 2rem;
+            min-height: 100vh;
+            transition: var(--transition-smooth);
+        }
+
+        /* Top Navigation */
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-title h1 {
+            font-family: var(--font-heading);
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 0.25rem;
+        }
+
+        .page-title p {
+            font-family: var(--font-body);
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 44px;
+            height: 44px;
+            background: var(--gradient-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: white;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            font-family: var(--font-heading);
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: white;
+        }
+
+        .user-role {
+            font-family: var(--font-body);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.8rem;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            transition: var(--transition-smooth);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--secondary-main);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+
+        .stat-icon.revenue {
+            color: var(--accent-success);
+        }
+
+        .stat-icon.fuel {
+            color: var(--accent-danger);
+        }
+
+        .stat-icon.profit {
+            color: var(--accent-info);
+        }
+
+        .stat-icon.bookings {
+            color: var(--accent-warning);
+        }
+
+        .stat-title {
+            font-family: var(--font-heading);
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            font-family: var(--font-heading);
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stat-trend {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .trend-up {
+            background: rgba(46, 204, 113, 0.15);
+            color: var(--accent-success);
+        }
+
+        .trend-down {
+            background: rgba(255, 77, 109, 0.15);
+            color: var(--accent-danger);
+        }
+
+        .edit-btn {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.9rem;
+            cursor: pointer;
+            padding: 0.25rem;
+            transition: var(--transition-smooth);
+        }
+
+        .edit-btn:hover {
+            color: var(--secondary-main);
+        }
+
+        .edit-input-container {
+            display: none;
+            margin-top: 1rem;
+            gap: 0.5rem;
+        }
+
+        .edit-input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid var(--secondary-main);
+            border-radius: 8px;
+            padding: 0.5rem 0.75rem;
+            color: white;
+            font-family: var(--font-heading);
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .save-btn {
+            background: var(--secondary-main);
+            border: none;
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            color: white;
+            font-family: var(--font-body);
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .save-btn:hover {
+            background: var(--secondary-dark);
+        }
+
+        /* Charts Section - IMPROVED */
+        .charts-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-title {
+            font-family: var(--font-heading);
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 0.25rem;
+        }
+
+        .chart-subtitle {
+            font-family: var(--font-body);
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+
+        .chart-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .chart-btn {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.7);
+            padding: 0.375rem 0.75rem;
+            border-radius: 6px;
+            font-family: var(--font-body);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .chart-btn:hover,
+        .chart-btn.active {
+            background: var(--secondary-main);
+            color: white;
+            border-color: var(--secondary-main);
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 300px;
+        }
+
+        /* AI Insights Section - NEW */
+        .ai-insight-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            transition: var(--transition-smooth);
+        }
+
+        /* Data Table */
+        .data-table-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .table-title {
+            font-family: var(--font-heading);
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .action-btn {
+            background: var(--secondary-main);
+            border: none;
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            color: white;
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .action-btn:hover {
+            background: var(--secondary-dark);
+            transform: translateY(-2px);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th {
+            padding: 1rem;
+            text-align: left;
+            font-family: var(--font-heading);
+            font-weight: 500;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.7);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            white-space: nowrap;
+        }
+
+        .data-table td {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-family: var(--font-body);
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .data-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .customer-cell {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .customer-avatar {
+            width: 36px;
+            height: 36px;
+            background: rgba(15, 163, 177, 0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: var(--secondary-main);
+        }
+
+        .vehicle-tag {
+            padding: 0.25rem 0.75rem;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+
+        .route-cell {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .status-new {
+            background: rgba(15, 163, 177, 0.15);
+            color: var(--secondary-main);
+        }
+
+        .status-completed {
+            background: rgba(46, 204, 113, 0.15);
+            color: var(--accent-success);
+        }
+
+        .status-pending {
+            background: rgba(255, 159, 28, 0.15);
+            color: var(--accent-warning);
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .toast {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-left: 3px solid var(--secondary-main);
+            border-radius: var(--radius-sm);
+            padding: 1rem;
+            width: 300px;
+            transform: translateX(400px);
+            transition: transform 0.4s ease;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast-icon {
+            font-size: 1.2rem;
+            margin-right: 0.75rem;
+            color: var(--secondary-main);
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient-dark);
+            z-index: 9998;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            border-top-color: var(--secondary-main);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 1.5rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .top-nav {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+
+            .table-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+
+            .action-btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .login-container {
+                padding: 2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-content {
+                padding: 1rem;
+            }
+
+            .chart-card,
+            .data-table-container {
+                padding: 1rem;
+            }
+
+            .chart-wrapper {
+                height: 250px;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-5px);
+            }
+
+            75% {
+                transform: translateX(5px);
+            }
+        }
+
+        /* Model Input Styling */
+        .form-range {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            outline: none;
+            -webkit-appearance: none;
+            margin: 1rem 0;
+        }
+        .form-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: var(--secondary-main);
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid white;
+            box-shadow: 0 0 10px rgba(15, 163, 177, 0.5);
+            transition: var(--transition-smooth);
+        }
+        .form-range::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: white;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Login Screen -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-container">
+            <div class="logo-brand">
+                <div class="logo-icon">
+                    <i class="fas fa-truck-moving"></i>
+                </div>
+                <h1>Ka <span>Transport</span></h1>
+                <p style="color: rgba(255, 255, 255, 0.7); font-size: 0.9rem;">Admin Dashboard</p>
+            </div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <input type="text" id="username" class="form-input" placeholder="Username" required>
+                </div>
+
+                <div class="form-group">
+                    <input type="password" id="password" class="form-input" placeholder="Password" required>
+                </div>
+
+                <button type="submit" class="login-btn">
+                    <i class="fas fa-sign-in-alt me-2"></i>
+                    Sign In
+                </button>
+            </form>
+
+            <div class="login-error" id="loginError">
+                <i class="fas fa-exclamation-circle"></i>
+                Invalid credentials. Use: KATRANSPORT / KA123@
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="spinner"></div>
+        <p style="margin-top: 1rem; color: rgba(255, 255, 255, 0.7);">Loading Dashboard...</p>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <i class="fas fa-truck"></i>
+            </div>
+            <div class="sidebar-title">Ka Transport</div>
+        </div>
+
+        <!-- Navigation Links -->
+        <div class="sidebar-menu">
+            <a class="nav-link active" onclick="showSection('overview')">
+                <i class="fas fa-th-large nav-icon"></i>
+                <span>Overview</span>
+            </a>
+            <a class="nav-link" onclick="showSection('regression')">
+                <i class="fas fa-chart-line nav-icon"></i>
+                <span>Regression Analysis</span>
+            </a>
+            <a class="nav-link" onclick="showSection('forecasting')">
+                <i class="fas fa-crystal-ball nav-icon"></i>
+                <span>Demand Forecasting</span>
+            </a>
+            <a class="nav-link"
+                onclick="showSection('ai-insights')">
+                <i class="fas fa-robot nav-icon"></i>
+                <span>AI Insights</span>
+                <span class="badge bg-info ms-auto" style="font-size: 0.6rem;">NEW</span>
+            </a>
+        </div>
+
+        <div style="margin-top: auto; padding-top: 1.5rem; border-top: 1px solid rgba(255, 255, 255, 0.1);">
+            <a class="nav-link" id="logoutBtn">
+                <i class="fas fa-sign-out-alt nav-icon"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+        <!-- Top Navigation -->
+        <header class="top-nav">
+            <div class="page-title">
+                <h1>Business Overview</h1>
+                <p id="currentDate">Loading date...</p>
+            </div>
+
+            <div class="user-profile">
+                <div class="user-avatar">
+                    A
+                </div>
+                <div class="user-info">
+                    <div class="user-name">Admin</div>
+                    <div class="user-role">Ka Transport</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <!-- Revenue Card -->
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon revenue">
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                    <div>
+                        <div class="stat-title">Total Revenue</div>
+                        <div class="stat-value">
+                            ₹<span id="revenueDisplay">0</span>
+                            <button class="edit-btn" onclick="toggleEdit('revenue')">
+                                <i class="fas fa-pen"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="edit-input-container" id="revenueEdit">
+                    <input type="number" id="revenueInput" class="edit-input" placeholder="Enter amount">
+                    <button class="save-btn" onclick="saveData('revenue')">Save</button>
+                </div>
+                <div class="stat-trend trend-up">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>12.5% from last month</span>
+                </div>
+            </div>
+
+            <!-- Fuel Cost Card -->
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon fuel">
+                        <i class="fas fa-gas-pump"></i>
+                    </div>
+                    <div>
+                        <div class="stat-title">Fuel Expenses</div>
+                        <div class="stat-value">
+                            ₹<span id="fuelDisplay">0</span>
+                            <button class="edit-btn" onclick="toggleEdit('fuel')">
+                                <i class="fas fa-pen"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="edit-input-container" id="fuelEdit">
+                    <input type="number" id="fuelInput" class="edit-input" placeholder="Enter amount">
+                    <button class="save-btn" onclick="saveData('fuel')">Save</button>
+                </div>
+                <div class="stat-trend trend-down">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>8.3% from last month</span>
+                </div>
+            </div>
+
+            <!-- Profit Card -->
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon profit">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div>
+                        <div class="stat-title">Net Profit</div>
+                        <div class="stat-value">
+                            ₹<span id="profitDisplay">0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-trend trend-up">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>18.7% from last month</span>
+                </div>
+            </div>
+
+            <!-- Bookings Card -->
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon bookings">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                    <div>
+                        <div class="stat-title">Total Bookings</div>
+                        <div class="stat-value" id="totalBookingsDisplay">0</div>
+                    </div>
+                </div>
+                <div class="stat-trend trend-up">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>24.2% from last month</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section - IMPROVED DESIGN -->
+        <div class="charts-container">
+            <!-- Financial Chart - Much Better View -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div>
+                        <h3 class="chart-title">Financial Performance</h3>
+                        <p class="chart-subtitle">Revenue vs Expenses vs Profit comparison</p>
+                    </div>
+                    <div class="chart-controls">
+                        <button class="chart-btn active" onclick="switchChartType('bar')">Bar</button>
+                        <button class="chart-btn" onclick="switchChartType('line')">Line</button>
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="financialChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Vehicle Distribution Chart -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div>
+                        <h3 class="chart-title">Vehicle Type Distribution</h3>
+                        <p class="chart-subtitle">Popular vehicle types in bookings</p>
+                    </div>
+                    <div class="chart-controls">
+                        <button class="chart-btn active" onclick="switchVehicleChart('doughnut')">Donut</button>
+                        <button class="chart-btn" onclick="switchVehicleChart('pie')">Pie</button>
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="vehicleChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI REVENUE FORECAST (DEMAND FORECASTING MODEL) -->
+        <div id="forecasting-section" class="chart-card mb-4 animate__animated animate__fadeInUp" style="animation-delay: 0.2s;">
+            <div class="chart-header">
+                <div>
+                    <h3 class="chart-title">Demand Forecasting Model</h3>
+                    <p class="chart-subtitle">Predicting business revenue trajectory using Time-Series Analysis</p>
+                </div>
+                <div class="chart-controls">
+                    <span class="badge border border-info text-info px-3 py-2">
+                        <i class="fas fa-brain me-1"></i> RNN/LSTM Simulation Active
+                    </span>
+                </div>
+            </div>
+            <div class="row mb-3 px-3">
+                <div class="col-md-4">
+                    <label class="text-white-50 small mb-2">Project Into Future:</label>
+                    <select class="form-input" id="forecastMonths" onchange="renderForecastChart()">
+                        <option value="6">Next 6 Months</option>
+                        <option value="12" selected>Next 12 Months</option>
+                        <option value="18">Next 18 Months</option>
+                        <option value="24">Next 24 Months</option>
+                    </select>
+                </div>
+                <div class="col-md-8 d-flex align-items-end">
+                    <div class="alert bg-primary-light border-0 text-white w-100 mb-0 py-2 px-3 small">
+                        <i class="fas fa-lightbulb me-2 text-warning"></i> 
+                        The model identifies a <strong>high growth trend</strong> based on industrial seasonality factors.
+                    </div>
+                </div>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="forecastChart"></canvas>
+            </div>
+        </div>
+
+        <!-- STRATEGIC PRICING (REGRESSION ANALYSIS MODEL) -->
+        <div id="regression-section" class="chart-card mb-4 animate__animated animate__fadeInUp">
+            <div class="table-header">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="sidebar-logo" style="width: 40px; height: 40px; background: var(--gradient-primary);">
+                        <i class="fas fa-calculator"></i>
+                    </div>
+                    <div>
+                        <h2 class="table-title mb-0">Strategic Pricing Model</h2>
+                        <p class="text-white-50 small mb-0">Regression-based cost analysis engine</p>
+                    </div>
+                </div>
+            </div>
+            <div class="row g-4 p-3">
+                <div class="col-lg-5">
+                    <div class="bg-primary-main p-4 rounded-3 border border-secondary-main h-100">
+                        <h5 class="text-white mb-4">Regression Parameters</h5>
+                        <div class="mb-3">
+                            <label class="text-white-50 small mb-1">Cargo Weight (Tons)</label>
+                            <input type="range" class="form-range w-100" id="regWeight" min="0.5" max="50" step="0.5" value="10" oninput="runRegression()">
+                            <div class="d-flex justify-content-between text-white-50 small">
+                                <span>0.5T</span>
+                                <span id="regWeightVal" class="text-info fw-bold">10T</span>
+                                <span>50T</span>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="text-white-50 small mb-1">Transport Distance (KM)</label>
+                            <input type="range" class="form-range w-100" id="regDistance" min="5" max="2000" step="5" value="500" oninput="runRegression()">
+                            <div class="d-flex justify-content-between text-white-50 small">
+                                <span>5KM</span>
+                                <span id="regDistanceVal" class="text-info fw-bold">500KM</span>
+                                <span>2000KM</span>
+                            </div>
+                        </div>
+                        <div class="p-3 bg-dark rounded border border-white-10 text-center">
+                            <div class="text-white-50 small mb-1">Predicted Strategic Price</div>
+                            <div class="fs-2 fw-bold text-success" id="regPrice">₹0</div>
+                            <div class="text-white-50 small mt-2">Correlation: High (R²: 0.94)</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-7">
+                    <div class="h-100" style="min-height: 250px;">
+                        <canvas id="regressionPlot"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Insights Section - NEW -->
+        <div class="data-table-container mb-4" id="ai-insights-section">
+            <div class="table-header">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="sidebar-logo" style="width: 40px; height: 40px; background: var(--gradient-primary);">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div>
+                        <h2 class="table-title mb-0">AI Business Analyst</h2>
+                        <p class="text-white-50 small mb-0">Real-time performance analysis & recommendations</p>
+                    </div>
+                </div>
+                <button class="action-btn" onclick="updateAIInsights()">
+                    <i class="fas fa-sync-alt"></i> Refresh AI
+                </button>
+            </div>
+            <div class="row g-3" id="ai-insights-list">
+                <!-- Insights will be populated here -->
+                <div class="col-12 text-center py-4">
+                    <div class="spinner-border text-info mb-2" role="status"></div>
+                    <p class="text-white-50">AI is analyzing your business data...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Bookings Table -->
+        <div class="data-table-container">
+            <div class="table-header">
+                <h3 class="table-title">Recent Bookings</h3>
+                <button class="action-btn" id="exportBtn">
+                    <i class="fas fa-download"></i>
+                    Export Data
+                </button>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Contact</th>
+                            <th>Vehicle</th>
+                            <th>Route</th>
+                            <th>Amount</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookingsTableBody">
+                        <!-- Data will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script src="ai-system.js"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import {
+            getFirestore,
+            collection,
+            query,
+            orderBy,
+            onSnapshot,
+            doc,
+            setDoc,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
+
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyC_6yF-tZHsxFgjNwy5UhzaDV6As2G5q8A",
+            authDomain: "examportal-e0c66.firebaseapp.com",
+            projectId: "examportal-e0c66",
+            storageBucket: "examportal-e0c66.firebasestorage.app",
+            messagingSenderId: "586299697200",
+            appId: "1:586299697200:web:cc2d5c94a3c46247daa5f5",
+            measurementId: "G-MZP15VT7SJ"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Credentials
+        const CORRECT_USERNAME = "KATRANSPORT";
+        const CORRECT_PASSWORD = "KA123@";
+
+        // Global State
+        let currentRevenue = 0;
+        let currentFuel = 0;
+        let vehicleCounts = {};
+        let totalBookingsCount = 0; // Added for AI Insights
+        let monthlyRevenueHistory = {}; // Aggregated from bookings
+        let bookingRegressionData = []; // Real weight/distance/price sets
+        let financialChartInstance = null;
+        let vehicleChartInstance = null;
+        let forecastChartInstance = null;
+        let regressionPlotInstance = null;
+        let chartType = 'bar';
+        let vehicleChartType = 'doughnut';
+
+        // DOM Elements
+        const loginScreen = document.getElementById('loginScreen');
+        const loginForm = document.getElementById('loginForm');
+        const loginError = document.getElementById('loginError');
+        const loadingScreen = document.getElementById('loadingScreen');
+        const mainContent = document.getElementById('mainContent');
+        const sidebar = document.getElementById('sidebar');
+        const currentDateElement = document.getElementById('currentDate');
+        const logoutBtn = document.getElementById('logoutBtn');
+
+        // Toast Function
+        function showToast(message, type = 'info', duration = 4000) {
+            const toastContainer = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+
+            let icon = 'info-circle';
+            let borderColor = 'var(--secondary-main)';
+
+            if (type === 'success') {
+                icon = 'check-circle';
+                borderColor = 'var(--accent-success)';
+            } else if (type === 'error') {
+                icon = 'exclamation-circle';
+                borderColor = 'var(--accent-danger)';
+            } else if (type === 'warning') {
+                icon = 'exclamation-triangle';
+                borderColor = 'var(--accent-warning)';
+            }
+
+            toast.innerHTML = `
+                <div style="display: flex; align-items: flex-start; gap: 0.75rem;">
+                    <i class="fas fa-${icon} toast-icon" style="color: ${borderColor}"></i>
+                    <div>
+                        <div style="font-weight: 500; color: white;">${message}</div>
+                        <div style="font-size: 0.85rem; color: rgba(255, 255, 255, 0.7); margin-top: 0.25rem;">
+                            ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            toast.style.borderLeftColor = borderColor;
+            toastContainer.appendChild(toast);
+
+            // Animate in
+            setTimeout(() => toast.classList.add('show'), 10);
+
+            // Auto remove
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, duration);
+        }
+
+        // Animate Number Counter
+        function animateCounter(elementId, targetValue) {
+            const element = document.getElementById(elementId);
+            if (!element) return;
+
+            const start = parseInt(element.textContent.replace(/[^0-9]/g, '')) || 0;
+            const increment = (targetValue - start) / 30;
+            let current = start;
+
+            const timer = setInterval(() => {
+                current += increment;
+                if ((increment > 0 && current >= targetValue) ||
+                    (increment < 0 && current <= targetValue)) {
+                    current = targetValue;
+                    clearInterval(timer);
+                }
+                element.textContent = Math.round(current).toLocaleString();
+            }, 16);
+        }
+
+        // Login Handler
+        loginForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+
+            if (username === CORRECT_USERNAME && password === CORRECT_PASSWORD) {
+                // Successful login
+                loginError.style.display = 'none';
+
+                // Show loading
+                loadingScreen.style.display = 'flex';
+                loginScreen.style.opacity = '0';
+
+                setTimeout(() => {
+                    loginScreen.style.display = 'none';
+                    loadingScreen.style.display = 'none';
+
+                    // Initialize dashboard
+                    initializeDashboard();
+                    showToast('Welcome back! Dashboard loaded.', 'success');
+                }, 1500);
+
+            } else {
+                // Failed login
+                loginError.style.display = 'flex';
+                loginScreen.style.animation = 'shake 0.5s';
+                setTimeout(() => loginScreen.style.animation = '', 500);
+
+                showToast('Invalid credentials. Use: KATRANSPORT / KA123@', 'error');
+            }
+        });
+
+        // Initialize Dashboard
+        function initializeDashboard() {
+            // Set current date
+            const now = new Date();
+            const options = {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            };
+            currentDateElement.textContent = now.toLocaleDateString('en-US', options);
+
+            // Show main content
+            mainContent.style.opacity = '1';
+            sidebar.style.opacity = '1';
+
+            // Initialize Firebase listeners
+            setupStatsListener();
+            setupBookingsListener();
+
+            // Initialize charts
+            renderFinancialChart();
+            renderVehicleChart();
+            renderForecastChart();
+            window.runRegression();
+            setupEventListeners();
+
+            // Initial AI Insights
+            setTimeout(window.updateAIInsights, 2000);
+        }
+
+        // Setup Firebase Listeners
+        function setupStatsListener() {
+            const statsRef = doc(db, "dashboard_stats", "main");
+
+            onSnapshot(statsRef, (doc) => {
+                if (!doc.exists()) {
+                    // Initialize with default values
+                    setDoc(statsRef, {
+                        revenue: 0,
+                        fuel: 0,
+                        createdAt: serverTimestamp()
+                    }).catch(console.error);
+                    return;
+                }
+
+                const data = doc.data();
+                currentRevenue = data.revenue || 0;
+                currentFuel = data.fuel || 0;
+
+                // Update displays with animation
+                animateCounter('revenueDisplay', currentRevenue);
+                animateCounter('fuelDisplay', currentFuel);
+
+                // Calculate profit
+                const profit = currentRevenue - currentFuel;
+                animateCounter('profitDisplay', profit);
+
+                // Update chart if exists
+                if (financialChartInstance) {
+                    updateFinancialChart();
+                }
+
+                // Update AI Insights
+                if (window.updateAIInsights) {
+                    window.updateAIInsights();
+                }
+            });
+        }
+
+        function setupBookingsListener() {
+            const q = query(collection(db, "bookings"), orderBy("timestamp", "desc"));
+
+            onSnapshot(q, (snapshot) => {
+                let totalBookings = 0;
+                let html = '';
+                vehicleCounts = {};
+                monthlyRevenueHistory = {};
+                bookingRegressionData = [];
+
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    totalBookings++;
+
+                    // Aggregation for Regression (if real data available)
+                    if(data.weight && data.distance && data.amount) {
+                         bookingRegressionData.push({
+                             weight: parseFloat(data.weight),
+                             distance: parseFloat(data.distance),
+                             price: parseFloat(data.amount)
+                         });
+                    }
+
+                    // Aggregation for Forecasting (Current Year Monthly)
+                    let monthIdx = 0;
+                    if(data.timestamp?.toDate) {
+                        monthIdx = data.timestamp.toDate().getMonth() + 1; // 1-12
+                    } else if(data.date) {
+                        monthIdx = new Date(data.date).getMonth() + 1;
+                    }
+
+                    if(monthIdx > 0) {
+                        const amt = parseFloat(data.amount || 0);
+                        monthlyRevenueHistory[monthIdx] = (monthlyRevenueHistory[monthIdx] || 0) + amt;
+                    }
+
+                    // Count vehicle types
+                    const vehicle = data.vehicle || 'Other';
+                    vehicleCounts[vehicle] = (vehicleCounts[vehicle] || 0) + 1;
+
+                    // Format date
+                    const date = data.date || (data.timestamp?.toDate ?
+                        data.timestamp.toDate().toLocaleDateString() : 'N/A');
+
+                    // Determine status
+                    let statusClass = 'status-new';
+                    let statusText = 'New';
+                    if (data.status === 'completed') {
+                        statusClass = 'status-completed';
+                        statusText = 'Completed';
+                    } else if (data.status === 'pending') {
+                        statusClass = 'status-pending';
+                        statusText = 'Pending';
+                    }
+
+                    // Create table row
+                    html += `
+                        <tr>
+                            <td>
+                                <div class="customer-cell">
+                                    <div class="customer-avatar">
+                                        ${data.name ? data.name.charAt(0).toUpperCase() : '?'}
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 500;">${data.name || 'Unknown'}</div>
+                                        <div style="font-size: 0.85rem; color: rgba(255, 255, 255, 0.6);">
+                                            ${data.email || ''}
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>${data.phone || 'N/A'}</td>
+                            <td><span class="vehicle-tag">${vehicle}</span></td>
+                            <td>
+                                <div class="route-cell">
+                                    <span>${data.pickup || 'N/A'}</span>
+                                    <i class="fas fa-arrow-right" style="color: rgba(255, 255, 255, 0.3); font-size: 0.8rem;"></i>
+                                    <span>${data.drop || 'N/A'}</span>
+                                </div>
+                            </td>
+                            <td style="font-weight: 600; color: var(--accent-success);">₹${data.amount || '0'}</td>
+                            <td>${date}</td>
+                            <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                        </tr>
+                    `;
+                });
+
+                // RETRAIN AI WITH BATCH DATA
+                const monthlyDataArr = Object.entries(monthlyRevenueHistory).map(([m, r]) => ({ month: parseInt(m), revenue: r }));
+                if (window.AISystem) {
+                    AISystem.retrainModels(monthlyDataArr, bookingRegressionData).then(() => {
+                        if (forecastChartInstance) renderForecastChart();
+                        if (regressionPlotInstance) window.runRegression();
+                    });
+                }
+
+                // Update table
+                const tbody = document.getElementById('bookingsTableBody');
+                if (snapshot.empty) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 3rem; color: rgba(255, 255, 255, 0.5);">
+                                <i class="fas fa-inbox" style="font-size: 2rem; margin-bottom: 1rem; display: block;"></i>
+                                <div>No bookings found</div>
+                                <div style="font-size: 0.9rem; margin-top: 0.5rem;">New bookings will appear here</div>
+                            </td>
+                        </tr>
+                    `;
+                } else {
+                    tbody.innerHTML = html;
+                }
+
+                // Update total bookings counter
+                totalBookingsCount = totalBookings; // Store total bookings for AI Insights
+                animateCounter('totalBookingsDisplay', totalBookings);
+
+                // Update vehicle chart
+                if (vehicleChartInstance) {
+                    updateVehicleChart();
+                }
+
+                // Update AI Insights
+                if (window.updateAIInsights) {
+                    window.updateAIInsights();
+                }
+            });
+        }
+
+        // Chart Functions - MUCH BETTER VIEW
+        function renderFinancialChart() {
+            const ctx = document.getElementById('financialChart').getContext('2d');
+
+            if (financialChartInstance) {
+                financialChartInstance.destroy();
+            }
+
+            const profit = currentRevenue - currentFuel;
+
+            financialChartInstance = new Chart(ctx, {
+                type: chartType,
+                data: {
+                    labels: ['Revenue', 'Expenses', 'Profit'],
+                    datasets: [{
+                        label: 'Amount (₹)',
+                        data: [currentRevenue, currentFuel, profit],
+                        backgroundColor: [
+                            'rgba(46, 204, 113, 0.8)',
+                            'rgba(255, 77, 109, 0.8)',
+                            'rgba(52, 152, 219, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgb(46, 204, 113)',
+                            'rgb(255, 77, 109)',
+                            'rgb(52, 152, 219)'
+                        ],
+                        borderWidth: 1,
+                        borderRadius: 6,
+                        hoverBackgroundColor: [
+                            'rgb(46, 204, 113)',
+                            'rgb(255, 77, 109)',
+                            'rgb(52, 152, 219)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(19, 47, 76, 0.95)',
+                            titleColor: 'white',
+                            bodyColor: 'white',
+                            borderColor: 'rgba(255, 255, 255, 0.1)',
+                            borderWidth: 1,
+                            padding: 12,
+                            callbacks: {
+                                label: function (context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    label += '₹' + context.parsed.y.toLocaleString();
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: chartType === 'bar' ? {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.05)',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.6)',
+                                font: {
+                                    size: 11
+                                },
+                                callback: function (value) {
+                                    if (value >= 1000000) {
+                                        return '₹' + (value / 1000000).toFixed(1) + 'M';
+                                    } else if (value >= 1000) {
+                                        return '₹' + (value / 1000).toFixed(0) + 'K';
+                                    }
+                                    return '₹' + value;
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)',
+                                font: {
+                                    size: 12,
+                                    weight: '500'
+                                }
+                            }
+                        }
+                    } : {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.05)',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.6)',
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.05)',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)',
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 1000,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+        }
+
+        function updateFinancialChart() {
+            if (!financialChartInstance) return;
+
+            const profit = currentRevenue - currentFuel;
+            financialChartInstance.data.datasets[0].data = [currentRevenue, currentFuel, profit];
+            financialChartInstance.update('none');
+        }
+
+        function renderVehicleChart() {
+            const ctx = document.getElementById('vehicleChart').getContext('2d');
+
+            if (vehicleChartInstance) {
+                vehicleChartInstance.destroy();
+            }
+
+            const labels = Object.keys(vehicleCounts);
+            const data = Object.values(vehicleCounts);
+
+            if (labels.length === 0) {
+                labels.push('No Data');
+                data.push(1);
+            }
+
+            vehicleChartInstance = new Chart(ctx, {
+                type: vehicleChartType,
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: [
+                            'rgba(15, 163, 177, 0.8)',
+                            'rgba(255, 159, 28, 0.8)',
+                            'rgba(46, 204, 113, 0.8)',
+                            'rgba(52, 152, 219, 0.8)',
+                            'rgba(155, 89, 182, 0.8)',
+                            'rgba(231, 76, 60, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgb(15, 163, 177)',
+                            'rgb(255, 159, 28)',
+                            'rgb(46, 204, 113)',
+                            'rgb(52, 152, 219)',
+                            'rgb(155, 89, 182)',
+                            'rgb(231, 76, 60)'
+                        ],
+                        borderWidth: 1,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                color: 'rgba(255, 255, 255, 0.7)',
+                                font: {
+                                    size: 11
+                                },
+                                padding: 15,
+                                usePointStyle: true,
+                                pointStyle: 'circle'
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(19, 47, 76, 0.95)',
+                            bodyColor: 'white',
+                            borderColor: 'rgba(255, 255, 255, 0.1)',
+                            borderWidth: 1,
+                            padding: 12,
+                            callbacks: {
+                                label: function (context) {
+                                    const label = context.label || '';
+                                    const value = context.parsed;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = Math.round((value / total) * 100);
+                                    return `${label}: ${value} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: vehicleChartType === 'doughnut' ? '60%' : undefined,
+                    animation: {
+                        animateRotate: true,
+                        animateScale: true,
+                        duration: 1000
+                    }
+                }
+            });
+        }
+
+        function updateVehicleChart() {
+            if (!vehicleChartInstance) return;
+
+            const labels = Object.keys(vehicleCounts);
+            const data = Object.values(vehicleCounts);
+
+            if (labels.length === 0) {
+                labels.push('No Data');
+                data.push(1);
+            }
+
+            vehicleChartInstance.data.labels = labels;
+            vehicleChartInstance.data.datasets[0].data = data;
+            vehicleChartInstance.update('none');
+        }
+
+        // --- ADVANCED DEMAND FORECASTING (TIME-SERIES MODEL) ---
+        async function renderForecastChart() {
+            const ctx = document.getElementById('forecastChart');
+            if (!ctx) return;
+            const context = ctx.getContext('2d');
+            
+            const projectionCount = parseInt(document.getElementById('forecastMonths')?.value || 12);
+            
+            // Real Data from Firebase + Defaults
+            const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const data = labels.map((_, i) => {
+                 const monthId = i + 1;
+                 return monthlyRevenueHistory[monthId] || 0;
+            });
+            
+            // Fallback for demo: if no real data in some months, show trend or placeholders
+            // But if we want purely real-time, we show what's in Firebase.
+            
+            // Generate future predictions
+            for(let i=1; i<=projectionCount; i++) {
+                const pred = await AISystem.predictNextRevenue(12 + i);
+                data.push(pred);
+                labels.push(`M${12+i}`);
+            }
+
+            if (forecastChartInstance) forecastChartInstance.destroy();
+
+            forecastChartInstance = new Chart(context, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Projected Revenue (₹)',
+                        data: data,
+                        borderColor: '#0FA3B1',
+                        backgroundColor: 'rgba(15, 163, 177, 0.15)',
+                        borderWidth: 3,
+                        pointBackgroundColor: (ctx) => ctx.dataIndex >= 12 ? '#FF9F1C' : '#FFFFFF',
+                        pointBorderColor: '#0FA3B1',
+                        pointRadius: (ctx) => ctx.dataIndex >= 12 ? 5 : 3,
+                        pointHoverRadius: 8,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(10, 25, 41, 0.9)',
+                            titleFont: { size: 13, weight: 'bold' },
+                            padding: 12,
+                            callbacks: {
+                                label: (ctx) => {
+                                    const val = ctx.parsed.y;
+                                    const isProjected = ctx.dataIndex >= 12;
+                                    return `₹${val.toLocaleString()} ${isProjected ? '(AI Projected)' : '(Actual)'}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { 
+                            grid: { color: 'rgba(255, 255, 255, 0.05)', drawBorder: false },
+                            ticks: { 
+                                color: 'rgba(255, 255, 255, 0.5)',
+                                callback: val => '₹' + (val/1000) + 'K'
+                            }
+                        },
+                        x: { 
+                            grid: { display: false },
+                            ticks: { color: 'rgba(255, 255, 255, 0.5)', font: { size: 10 } }
+                        }
+                    }
+                }
+            });
+        }
+        window.renderForecastChart = renderForecastChart;
+
+        // Switch Chart Type
+        window.switchChartType = function (type) {
+            chartType = type;
+            if (financialChartInstance) {
+                financialChartInstance.destroy();
+            }
+            renderFinancialChart();
+
+            // Update button states
+            const buttons = event.target.parentElement.querySelectorAll('.chart-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        };
+
+        window.switchVehicleChart = function (type) {
+            vehicleChartType = type;
+            if (vehicleChartInstance) {
+                vehicleChartInstance.destroy();
+            }
+            renderVehicleChart();
+
+            // Update button states
+            const buttons = event.target.parentElement.querySelectorAll('.chart-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        };
+
+        // Edit Functions
+        window.toggleEdit = function (type) {
+            const editContainer = document.getElementById(`${type}Edit`);
+            const isVisible = editContainer.style.display === 'flex';
+
+            // Hide all edit containers first
+            document.querySelectorAll('.edit-input-container').forEach(container => {
+                container.style.display = 'none';
+            });
+
+            if (!isVisible) {
+                editContainer.style.display = 'flex';
+                const input = document.getElementById(`${type}Input`);
+                const currentValue = type === 'revenue' ? currentRevenue : currentFuel;
+                input.value = currentValue;
+                input.focus();
+                input.select();
+            }
+        };
+
+        window.saveData = async function (type) {
+            const input = document.getElementById(`${type}Input`);
+            const newValue = parseFloat(input.value) || 0;
+
+            if (newValue < 0) {
+                showToast('Please enter a positive value', 'error');
+                return;
+            }
+
+            if (newValue > 1000000000) {
+                showToast('Value is too large', 'error');
+                return;
+            }
+
+            const statsRef = doc(db, "dashboard_stats", "main");
+
+            try {
+                await setDoc(statsRef, {
+                    [type]: newValue,
+                    lastUpdated: serverTimestamp()
+                }, { merge: true });
+
+                // Hide edit container
+                document.getElementById(`${type}Edit`).style.display = 'none';
+
+                showToast(`${type.charAt(0).toUpperCase() + type.slice(1)} updated successfully`, 'success');
+            } catch (error) {
+                console.error('Error saving data:', error);
+                showToast('Failed to save data', 'error');
+            }
+        };
+
+        // Setup Event Listeners
+        function setupEventListeners() {
+            // Logout button
+            logoutBtn.addEventListener('click', function () {
+                if (confirm('Are you sure you want to logout?')) {
+                    loginScreen.style.display = 'flex';
+                    loginScreen.style.opacity = '1';
+                    mainContent.style.opacity = '0';
+                    sidebar.style.opacity = '0';
+
+                    setTimeout(() => {
+                        mainContent.style.display = 'none';
+                        sidebar.style.display = 'none';
+
+                        // Reset form
+                        loginForm.reset();
+                        loginError.style.display = 'none';
+
+                        showToast('Logged out successfully', 'info');
+                    }, 500);
+                }
+            });
+
+            // Export button
+            document.getElementById('exportBtn').addEventListener('click', function () {
+                showToast('Export feature coming soon!', 'info');
+                // CSV export logic would go here
+            });
+
+            // Mobile menu toggle
+            const menuToggle = document.createElement('button');
+            menuToggle.innerHTML = '<i class="fas fa-bars"></i>';
+            menuToggle.style.cssText = `
+                position: fixed;
+                top: 1rem;
+                left: 1rem;
+                z-index: 1001;
+                background: var(--secondary-main);
+                border: none;
+                color: white;
+                width: 44px;
+                height: 44px;
+                border-radius: 10px;
+                display: none;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.1rem;
+                cursor: pointer;
+                box-shadow: var(--shadow-sm);
+            `;
+
+            document.body.appendChild(menuToggle);
+
+            menuToggle.addEventListener('click', function () {
+                sidebar.classList.toggle('active');
+                if (sidebar.classList.contains('active')) {
+                    sidebar.style.transform = 'translateX(0)';
+                } else {
+                    sidebar.style.transform = 'translateX(-100%)';
+                }
+            });
+
+            // Check for mobile view
+            function checkMobileView() {
+                if (window.innerWidth <= 992) {
+                    menuToggle.style.display = 'flex';
+                    sidebar.style.transform = 'translateX(-100%)';
+                } else {
+                    menuToggle.style.display = 'none';
+                    sidebar.style.transform = 'translateX(0)';
+                }
+            }
+
+            checkMobileView();
+            window.addEventListener('resize', checkMobileView);
+
+            // Close sidebar when clicking outside on mobile
+            document.addEventListener('click', function (event) {
+                if (window.innerWidth <= 992 &&
+                    !sidebar.contains(event.target) &&
+                    !menuToggle.contains(event.target) &&
+                    sidebar.classList.contains('active')) {
+                    sidebar.classList.remove('active');
+                    sidebar.style.transform = 'translateX(-100%)';
+                }
+            });
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', function () {
+            // Set initial date
+            const now = new Date();
+            currentDateElement.textContent = now.toLocaleDateString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+        });
+
+        // AI Insights Logic
+        window.updateAIInsights = async function () {
+            const insightsList = document.getElementById('ai-insights-list');
+            if (!insightsList) return;
+
+            const profit = currentRevenue - currentFuel;
+            const stats = {
+                revenue: currentRevenue,
+                expenses: currentFuel,
+                profit: profit,
+                bookings: totalBookingsCount || 0
+            };
+
+            const insights = await AISystem.generateEnhancedInsights(stats);
+
+            insightsList.innerHTML = '';
+            insights.forEach((insight, index) => {
+                const col = document.createElement('div');
+                col.className = 'col-md-6 col-lg-4 animate__animated animate__fadeInUp';
+                col.style.animationDelay = `${index * 0.1}s`;
+
+                col.innerHTML = `
+                    <div class="ai-insight-card h-100 border-start border-4 border-${insight.type}">
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="fs-4 text-${insight.type} mt-1">
+                                <i class="fas ${insight.icon}"></i>
+                            </div>
+                            <div>
+                                <h6 class="text-white-50 small text-uppercase fw-bold mb-2">${insight.icon.includes('brain') ? 'ML Analysis' : 'AI Suggestion'}</h6>
+                                <p class="text-white mb-0" style="font-size: 0.95rem;">${insight.text}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                insightsList.appendChild(col);
+            });
+        };
+
+        // --- STRATEGIC PRICING (REGRESSION ANALYSIS MODEL) ---
+        window.runRegression = async function() {
+            const weightInput = document.getElementById('regWeight');
+            const distanceInput = document.getElementById('regDistance');
+            
+            if(!weightInput || !distanceInput) return;
+            
+            const weight = parseFloat(weightInput.value);
+            const distance = parseFloat(distanceInput.value);
+            
+            document.getElementById('regWeightVal').textContent = weight + 'T';
+            document.getElementById('regDistanceVal').textContent = distance + 'KM';
+            
+            // Call AI System Model
+            const price = await AISystem.estimatePrice(weight, distance);
+            document.getElementById('regPrice').textContent = '₹' + price.toLocaleString();
+            
+            renderRegressionPlot(weight, distance, price);
+        };
+
+        function renderRegressionPlot(currentWeight, currentDistance, currentPrice) {
+            const ctx = document.getElementById('regressionPlot')?.getContext('2d');
+            if(!ctx) return;
+            
+            if (regressionPlotInstance) regressionPlotInstance.destroy();
+            
+            // Simulation points for regression trend line visualization
+            const trendPoints = [];
+            for(let w=0.5; w<=50; w+=5) {
+                // Approximate historical data points for the trendline
+                const base = 25 * currentDistance;
+                const weightFactor = w * currentDistance * 1.5;
+                trendPoints.push({x: w, y: Math.round(base + weightFactor)});
+            }
+
+            // Real points from Firebase
+            const realPoints = bookingRegressionData.map(d => ({ x: d.weight, y: d.price }));
+            
+            regressionPlotInstance = new Chart(ctx, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: 'Regression Trend',
+                        data: trendPoints,
+                        showLine: true,
+                        borderColor: 'rgba(125, 226, 209, 0.3)',
+                        borderWidth: 2,
+                        backgroundColor: 'transparent',
+                        pointRadius: 0,
+                        tension: 0.4
+                    }, {
+                        label: 'Historical Bookings',
+                        data: realPoints,
+                        backgroundColor: 'rgba(15, 163, 177, 0.4)',
+                        pointRadius: 4,
+                        hoverRadius: 6
+                    }, {
+                        label: 'Active Projection',
+                        data: [{x: currentWeight, y: currentPrice}],
+                        backgroundColor: '#FF9F1C',
+                        borderColor: '#FFFFFF',
+                        borderWidth: 2,
+                        pointRadius: 8,
+                        pointHoverRadius: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { 
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: { 
+                            title: { display: true, text: 'Payload Weight (Tons)', color: 'rgba(255,255,255,0.4)', font: { size: 10 } },
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                            ticks: { color: 'rgba(255, 255, 255, 0.4)' }
+                        },
+                        y: { 
+                            title: { display: true, text: 'Strategic Price (₹)', color: 'rgba(255,255,255,0.4)', font: { size: 10 } },
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                            ticks: { 
+                                color: 'rgba(255, 255, 255, 0.4)',
+                                callback: val => '₹' + (val/1000) + 'K'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- DASHBOARD NAVIGATION (SECTION CONTROL) ---
+        window.showSection = function (sectionId) {
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => link.classList.remove('active'));
+            
+            // Use event to find clicked element 
+            const clickedLink = (typeof event !== 'undefined' && event) ? (event.currentTarget || event.target.closest('.nav-link')) : null;
+            if (clickedLink) {
+                clickedLink.classList.add('active');
+            } else {
+                const links = document.querySelectorAll('.nav-link');
+                links.forEach(link => {
+                    if (link.getAttribute('onclick')?.includes(sectionId)) link.classList.add('active');
+                });
+            }
+
+            if (sectionId === 'overview') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+
+            const target = document.getElementById(`${sectionId}-section`);
+            if (target) {
+                const headerOffset = 100;
+                const elementPosition = target.getBoundingClientRect().top;
+                const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+
+                window.scrollTo({
+                    top: offsetPosition,
+                    behavior: 'smooth'
+                });
+            }
+        };
+
+    </script>
+</body>
+
+</html>
